@@ -1,0 +1,517 @@
+{
+  "demoBanner": {
+    "enabled": true,
+    "label": "Versión de demostración exclusiva para Hierba Seca · Bogotá",
+    "sublabel": "Prototipo editorial interactivo",
+    "diagnosticsTitle": "Diagnóstico comercial · Hierba Seca",
+    "diagnosticsSubtitle": "Tres oportunidades detectadas en su presencia digital actual y resueltas en esta demo:",
+    "pains": [
+      {
+        "pain": "Ficha de Google sin web, sin teléfono y sin menú",
+        "solution": "Sitio SSR con Schema.org Restaurant (JSON-LD), horarios vivos y ubicación directa a Maps/Waze.",
+        "impact": "Captura búsquedas de alta intención en Chapinero Alto sin perder comensales en el camino."
+      },
+      {
+        "pain": "Reservas desordenadas por mensajes directos (DM)",
+        "solution": "Calendario interactivo en página con cupos reales por horario, eventos y pase de confirmación.",
+        "impact": "Reduce fricción al reservar y ahorra horas de atención manual cada noche."
+      },
+      {
+        "pain": "Sin carta clara y consultable en móvil",
+        "solution": "Carta editorial interactiva con platos estrella, coctelería de autor y alérgenos a 1 toque.",
+        "impact": "Aumenta el ticket promedio anticipando vinos, tragos de autor y platos para compartir."
+      }
+    ]
+  },
+  "brand": {
+    "name": "Hierba Seca",
+    "subtitle": "Cocina Mediterránea · Alma Argentina · Coctelería & Cava",
+    "cuisineLabel": "Mediterránea, Argentina, Wine & Cocktail Bar",
+    "seoTitle": "Hierba Seca — Cocina Mediterránea, Alma Argentina y Coctelería en Chapinero, Bogotá",
+    "seoDescription": "Restaurante y bar de vinos discreto en Chapinero Alto (Cra. 4 #54-19, Bogotá). Cocina abierta de inspiración mediterránea y argentina, coctelería botánica de autor y cava seleccionada.",
+    "neighborhood": "Chapinero Alto",
+    "city": "Bogotá",
+    "country": "Colombia",
+    "countryCode": "CO",
+    "address": "Cra. 4 #54-19, Chapinero, Bogotá, Colombia",
+    "postalCode": "110231",
+    "coordinates": {
+      "lat": 4.64164,
+      "lng": -74.06094
+    },
+    "priceRange": "$$$",
+    "averageTicket": "$100.000 – $120.000 COP / persona",
+    "ratingValue": 4.8,
+    "reviewCount": 45,
+    "instagramHandle": "@hierbasecarest",
+    "instagramUrl": "https://www.instagram.com/hierbasecarest",
+    "mapsUrl": "https://maps.app.goo.gl/DUx9J219bT7o63346",
+    "mapsEmbedUrl": "https://maps.google.com/maps?q=Hierba+Seca+Carrera+4+%2354-19+Bogota&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    "wazeUrl": "https://waze.com/ul?ll=4.64164,-74.06094&navigate=yes",
+    "whatsappNumber": "573000000000",
+    "phoneDisplay": "Reservas en línea · @hierbasecarest",
+    "reservationUrl": "#reservar",
+    "tagline": "Una casa discreta para cenar despacio."
+  },
+  "theme": {
+    "paper": "#F6F1E7",
+    "parchment": "#EDE5D6",
+    "linen": "#E3D9C6",
+    "surfaceCard": "#FAF7F0",
+    "ink": "#1D221C",
+    "inkMuted": "#596054",
+    "olive": "#4E5C45",
+    "oliveDeep": "#2E3829",
+    "terracotta": "#8A4432",
+    "brass": "#A68452",
+    "hairline": "rgba(29, 34, 28, 0.14)"
+  },
+  "media": {
+    "hero-ambiance": {
+      "slug": "hero-ambiance",
+      "alt": "Mesa íntima iluminada con velas de cera, copas de vino tinto, cóctel botánico y vajilla artesanal de gres en Hierba Seca",
+      "width": 1344,
+      "height": 756,
+      "mobileWidth": 760,
+      "mobileHeight": 427,
+      "caption": "Fotografía editorial de referencia para demostración · Salón a la luz de las velas",
+      "isReference": true
+    },
+    "open-kitchen": {
+      "slug": "open-kitchen",
+      "alt": "Interior cálido de bistró discreto con cocina abierta, hierbas secas colgantes, paredes de cal y estantería de vinos",
+      "width": 1100,
+      "height": 825,
+      "mobileWidth": 680,
+      "mobileHeight": 510,
+      "caption": "Fotografía de referencia · Cocina abierta y cava en Chapinero Alto",
+      "isReference": true
+    },
+    "dish-milanesa": {
+      "slug": "dish-milanesa",
+      "alt": "Milanesa artesanal dorada con limón asado y hojas verdes junto a un plato de stracciatella con tomates confitados y aceite de oliva",
+      "width": 1100,
+      "height": 825,
+      "mobileWidth": 680,
+      "mobileHeight": 510,
+      "caption": "Imagen de referencia · Milanesa Hierba Seca y Stracciatella Artesanal",
+      "isReference": true
+    },
+    "dish-albondigas": {
+      "slug": "dish-albondigas",
+      "alt": "Albóndigas artesanales en salsa de tomate asado en cuenco de barro junto a mousse de chocolate con aceite de oliva y sal marina",
+      "width": 1100,
+      "height": 825,
+      "mobileWidth": 680,
+      "mobileHeight": 510,
+      "caption": "Imagen de referencia · Albóndigas de la casa y mousse de chocolate & oliva",
+      "isReference": true
+    },
+    "cocktail-semilla": {
+      "slug": "cocktail-semilla",
+      "alt": "Cóctel de autor a base de whiskey con hierbas secas y piel de naranja junto a un martini clásico helado con aceituna",
+      "width": 864,
+      "height": 1152,
+      "mobileWidth": 620,
+      "mobileHeight": 826,
+      "caption": "Imagen de referencia · Cóctel Semilla y Martini de la casa",
+      "isReference": true
+    }
+  },
+  "hero": {
+    "eyebrow": "Cra. 4 #54-19 · Chapinero Alto, Bogotá",
+    "headlineLine1": "Cocina abierta,",
+    "headlineAccent": "vino sereno",
+    "headlineLine2": "y fuego pausado.",
+    "description": "Una mesa íntima de inspiración mediterránea y corazón argentino. Coctelería botánica de autor, vinos seleccionados y platos hechos a mano para conversar sin prisa.",
+    "primaryCta": "Reservar una mesa",
+    "secondaryCta": "Ver la carta",
+    "mediaSlug": "hero-ambiance",
+    "locationNote": "Lunes a Jueves 4:00 p. m. – 12:00 a. m. · Viernes y Sábado 12:00 m. – 12:00 a. m."
+  },
+  "marquee": {
+    "words": [
+      "Cocina Abierta",
+      "Inspiración Mediterránea",
+      "Alma Argentina",
+      "Cóctel Semilla",
+      "Vinos de Autor",
+      "Veladas Íntimas",
+      "Hecho a Mano",
+      "Chapinero Alto"
+    ],
+    "secondaryWords": [
+      "Stracciatella & Oliva",
+      "Milanesa de la Casa",
+      "Destilados Botánicos",
+      "Fuego Lento",
+      "Sobremesa sin Prisa",
+      "Cava Seleccionada"
+    ]
+  },
+  "chapters": [
+    {
+      "numeral": "I",
+      "code": "n° 01 · LA CASA",
+      "eyebrow": "Bienvenidos a casa",
+      "title": "Un refugio discreto donde el tiempo baja el volumen.",
+      "lead": "Detrás de una fachada sobria en la Carrera 4, Hierba Seca abre sus puertas como quien invita a la mesa familiar: luz cálida de vela, cocina a la vista y botellas elegidas por su historia.",
+      "body": [
+        "Nacimos de la misma curiosidad botánica y oficio hospitalario detrás de espacios queridos en la escena bogotana. Aquí no buscamos el ruido ni el espectáculo: creemos en el placer honesto de un plato recién salido del fuego, una copa servida a la temperatura justa y la música que acompaña sin invadir.",
+        "Cada gesto está hecho a mano —desde el aceite perfumado con hierbas secas y las cocciones lentas de cocina argentina, hasta las infusiones herbales de nuestra barra— para que cada velada en pareja o entre amigos cercanos se sienta íntima, cercana y memorable."
+      ],
+      "handwrittenNote": "Cocina abierta · Luz cálida · Chapinero Alto",
+      "mediaSlug": "open-kitchen"
+    }
+  ],
+  "menu": {
+    "numeral": "II",
+    "eyebrow": "La Carta",
+    "title": "Sabores de mano honesta y barra botánica.",
+    "intro": "Una selección pensada para compartir al centro, maridar con etiquetas del Cono Sur y el Mediterráneo, y prolongar la noche con coctelería de autor.",
+    "footnote": "Muestra curada con los favoritos más mencionados por comensales en Google Maps. Precios y fotografías editoriales de referencia para demostración comercial.",
+    "categories": [
+      {
+        "id": "todos",
+        "label": "Selección de la Casa",
+        "subtitle": "Nuestros platos y tragos imprescindibles"
+      },
+      {
+        "id": "entradas",
+        "label": "Para Empezar",
+        "subtitle": "Al centro de la mesa con pan de masa madre"
+      },
+      {
+        "id": "cocina",
+        "label": "Cocina Abierta",
+        "subtitle": "Alma argentina y cocciones lentas"
+      },
+      {
+        "id": "cocteleria",
+        "label": "Coctelería de Autor",
+        "subtitle": "Destilados, botánicos y clásicos precisos"
+      },
+      {
+        "id": "cava",
+        "label": "Cava & Postre",
+        "subtitle": "Vinos por copa y cierre dulce"
+      }
+    ],
+    "items": [
+      {
+        "id": "stracciatella",
+        "name": "Stracciatella Artesanal",
+        "category": "entradas",
+        "description": "Crema fresca de stracciatella, tomates cherry confitados al horno, aceite de oliva virgen extra, hierbas secas mediterráneas y pan de masa madre a la brasa.",
+        "priceCop": 36000,
+        "priceFormatted": "$36.000",
+        "badge": "Favorito en Google",
+        "allergens": ["Lácteos", "Gluten"],
+        "pairingNote": "Ideal con blanco mineral o vermut seco.",
+        "mediaSlug": "dish-milanesa",
+        "verifiedMention": true
+      },
+      {
+        "id": "albondigas",
+        "name": "Albóndigas de la Casa",
+        "category": "entradas",
+        "description": "Albóndigas tiernas elaboradas a mano, cocidas lentamente en salsa de tomate asado con albahaca fresca, orégano seco y láminas de queso madurado.",
+        "priceCop": 42000,
+        "priceFormatted": "$42.000",
+        "badge": "Más pedido",
+        "allergens": ["Lácteos", "Huevo"],
+        "pairingNote": "Acompañar con Malbec de altura o Negroni botánico.",
+        "mediaSlug": "dish-albondigas",
+        "verifiedMention": true
+      },
+      {
+        "id": "provoleta",
+        "name": "Provoleta a la Brasa & Orégano Seco",
+        "category": "entradas",
+        "description": "Queso provolone estacionado dorado en sartén de hierro, miel tibia de tomillo, chimichurri de hierbas secas y pan de campo tostado.",
+        "priceCop": 38000,
+        "priceFormatted": "$38.000",
+        "allergens": ["Lácteos"],
+        "pairingNote": "Perfecto para compartir con la primera copa.",
+        "mediaSlug": "dish-milanesa"
+      },
+      {
+        "id": "milanesa",
+        "name": "Milanesa Hierba Seca",
+        "category": "cocina",
+        "description": "Corte clásico argentino apanado artesanalmente al momento, crocante y jugoso, servido con ensalada de hojas amargas, vinagreta de mostaza antigua y limón asado.",
+        "priceCop": 58000,
+        "priceFormatted": "$58.000",
+        "badge": "Insignia · Google 5★",
+        "allergens": ["Gluten", "Huevo"],
+        "pairingNote": "Maridaje sugerido: Cabernet Franc argentino o cóctel Semilla.",
+        "mediaSlug": "dish-milanesa",
+        "verifiedMention": true
+      },
+      {
+        "id": "estofado",
+        "name": "Estofado a Fuego Lento",
+        "category": "cocina",
+        "description": "Corte braseado durante horas en vino tinto, vegetales de raíz, romero y laurel, servido con puré cremoso rústico y reducción de sus jugos.",
+        "priceCop": 62000,
+        "priceFormatted": "$62.000",
+        "badge": "Cocina abierta",
+        "allergens": ["Lácteos"],
+        "pairingNote": "Pide una copa de Syrah mediterráneo.",
+        "mediaSlug": "dish-albondigas",
+        "verifiedMention": true
+      },
+      {
+        "id": "semilla",
+        "name": "Semilla",
+        "category": "cocteleria",
+        "description": "Nuestro cóctel de autor más celebrado: base de whiskey seleccionado, tintura botánica de hierbas secas, notas especiadas sutiles y piel fresca de naranja sobre hielo tallado.",
+        "priceCop": 44000,
+        "priceFormatted": "$44.000",
+        "badge": "Trago de Autor · 5★",
+        "pairingNote": "Aromático, seco y envolvente — ideal para la noche bogotana.",
+        "mediaSlug": "cocktail-semilla",
+        "verifiedMention": true
+      },
+      {
+        "id": "martini",
+        "name": "Martini de la Casa",
+        "category": "cocteleria",
+        "description": "Ginebra botánica enfriada al punto exacto, vermut seco en equilibrio preciso, aceituna verde Castelvetrano y delicado aceite de oliva mediterráneo.",
+        "priceCop": 42000,
+        "priceFormatted": "$42.000",
+        "badge": "Clásico preciso",
+        "pairingNote": "Servido en copa helada, limpio y elegante.",
+        "mediaSlug": "cocktail-semilla",
+        "verifiedMention": true
+      },
+      {
+        "id": "botanico",
+        "name": "Aperitivo del Herborista",
+        "category": "cocteleria",
+        "description": "Vermut artesanal macerado con tomillo y cáscara de pomelo, amaro mediterráneo ligero y toque efervescente seco.",
+        "priceCop": 38000,
+        "priceFormatted": "$38.000",
+        "pairingNote": "Fresco y herbal para abrir el apetito desde las 4:00 p. m.",
+        "mediaSlug": "cocktail-semilla"
+      },
+      {
+        "id": "cava-copas",
+        "name": "Cava de Vinos por Copa & Botella",
+        "category": "cava",
+        "description": "Selección curada de pequeños productores de Mendoza, Patagonia, Toscana y el Priorat. Tintos de guarda, blancos minerales y naranjos de baja intervención.",
+        "priceCop": 39000,
+        "priceFormatted": "Desde $39.000",
+        "badge": "Cava curada",
+        "pairingNote": "Consulta la etiqueta recomendada de la noche en mesa.",
+        "mediaSlug": "hero-ambiance",
+        "verifiedMention": true
+      },
+      {
+        "id": "mousse",
+        "name": "Mousse de Chocolate, Oliva & Sal Marina",
+        "category": "cava",
+        "description": "Mousse aireado de cacao colombiano al 70%, hilo de aceite de oliva virgen extra, cristales de sal marina y lámina crujiente de pan tostado.",
+        "priceCop": 28000,
+        "priceFormatted": "$28.000",
+        "badge": "Cierre imperdible",
+        "allergens": ["Lácteos", "Huevo"],
+        "pairingNote": "Sublime junto a un espresso o destilado reposado.",
+        "mediaSlug": "dish-albondigas",
+        "verifiedMention": true
+      }
+    ]
+  },
+  "events": {
+    "numeral": "III",
+    "eyebrow": "Agenda & Veladas",
+    "title": "Noches con calendario propio y celebraciones a puerta cerrada.",
+    "intro": "Además de nuestro servicio diario, curamos veladas íntimas alrededor del vino, la música en vinilo y los destilados. También abrimos nuestra casa para cenas privadas y celebraciones especiales.",
+    "items": [
+      {
+        "id": "vinilos-vermut",
+        "dateOffsetDays": 3,
+        "fixedDayLabel": "Jueves de Vinilos",
+        "time": "7:00 p. m. – 11:30 p. m.",
+        "category": "Música & Barra",
+        "title": "Vinilos, Vermut & Platos al Centro",
+        "description": "Selección de jazz, bossa y clásicos argentinos en vinilo a volumen de conversación, acompañados de aperitivos herbales de la casa.",
+        "spotsLabel": "Cupos limitados",
+        "suggestedGuests": 2
+      },
+      {
+        "id": "cata-mendoza",
+        "dateOffsetDays": 6,
+        "fixedDayLabel": "Martes de Cava",
+        "time": "7:30 p. m. – 10:00 p. m.",
+        "category": "Cata Guiada",
+        "title": "Cuatro Copas: Mendoza & Mediterráneo",
+        "description": "Recorrido guiado por cuatro etiquetas de pequeños productores maridadas con stracciatella, provoleta a la brasa y estofado de cocción lenta.",
+        "spotsLabel": "12 plazas en salón",
+        "suggestedGuests": 2
+      },
+      {
+        "id": "mesa-fuego",
+        "dateOffsetDays": 10,
+        "fixedDayLabel": "Sábado de Almuerzo Largo",
+        "time": "1:00 p. m. – 5:00 p. m.",
+        "category": "Sobremesa",
+        "title": "Mediodía de Cocina Abierta",
+        "description": "Almuerzos sin apuro con cortes especiales fuera de carta, botella de vino a precio de cava y postres artesanales.",
+        "spotsLabel": "Mesas de 2 a 6",
+        "suggestedGuests": 4
+      },
+      {
+        "id": "botanicos-noche",
+        "dateOffsetDays": 14,
+        "fixedDayLabel": "Jueves de Barra",
+        "time": "8:00 p. m. – 11:30 p. m.",
+        "category": "Coctelería de Autor",
+        "title": "Laboratorio de Hierbas & Destilados",
+        "description": "Tres cócteles de edición breve creados en barra con maceraciones de estación, historia detrás de cada receta y pequeños bocados.",
+        "spotsLabel": "8 asientos en barra",
+        "suggestedGuests": 2
+      }
+    ],
+    "privateSectionTitle": "Reserva tu evento privado",
+    "privateSectionLead": "Aniversarios, cenas de cumpleaños íntimas, catas corporativas o celebraciones familiares con menú diseñado a la medida.",
+    "privateOptions": [
+      {
+        "id": "aniversario",
+        "title": "Velada Romántica & Aniversarios",
+        "guestsRange": "2 a 6 invitados",
+        "description": "Mesa reservada en rincón discreto, recepción con copa de bienvenida y maridaje sugerido plato a plato.",
+        "includes": ["Mesa preferente con velas", "Bienvenida con aperitivo o espumoso", "Nota personalizada en mesa"]
+      },
+      {
+        "id": "cena-privada",
+        "title": "Mesa Larga & Cata Privada",
+        "guestsRange": "8 a 14 invitados",
+        "description": "Menú de cuatro tiempos servido al centro con selección guiada de vinos argentinos y coctelería de autor.",
+        "includes": ["Menú degustación impreso", "3 etiquetas de cava o 2 cócteles/persona", "Atención dedicada toda la noche"]
+      },
+      {
+        "id": "salon-completo",
+        "title": "Privatización del Salón",
+        "guestsRange": "15 a 28 invitados",
+        "description": "La casa completa a puerta cerrada para cenas de marca, celebraciones íntimas o lanzamientos curados.",
+        "includes": ["Exclusividad total del espacio", "Barra de autor y música curada", "Carta personalizada con el chef"]
+      }
+    ]
+  },
+  "reservation": {
+    "numeral": "IV",
+    "eyebrow": "Reserva en Línea",
+    "title": "Elige tu fecha en el calendario.",
+    "intro": "Sin esperas por mensaje directo. Selecciona el día, la hora y el ambiente de tu preferencia para recibir confirmación estructurada al instante.",
+    "zones": [
+      {
+        "id": "salon",
+        "label": "Salón · Luz de velas",
+        "note": "Ambiente íntimo ideal para citas y cenas tranquilas"
+      },
+      {
+        "id": "cocina",
+        "label": "Frente a cocina abierta",
+        "note": "Cerca del fuego y del ritmo artesanal del servicio"
+      },
+      {
+        "id": "barra",
+        "label": "Barra de coctelería",
+        "note": "Perfecto para vinos por copa, Semilla y tragos de autor"
+      }
+    ],
+    "occasions": [
+      "Cena íntima / Cita",
+      "Aniversario o celebración",
+      "Vinos y tragos entre amigos",
+      "Cena de negocios discreta",
+      "Evento privado / Grupo"
+    ],
+    "policyNote": "Domingos cerrado por descanso. Tolerancia de 15 minutos sobre la hora reservada. Para grupos mayores a 8 personas selecciona la pestaña de Evento Privado."
+  },
+  "reviews": {
+    "numeral": "V",
+    "eyebrow": "Reseñas verificadas · Google Maps",
+    "title": "Lo que cuentan quienes ya descubrieron la casa.",
+    "intro": "Calificación real de 4.8 estrellas basada en 45 reseñas verificadas de comensales en Bogotá.",
+    "items": [
+      {
+        "id": "luis-ocampo",
+        "author": "Luis Ocampo",
+        "badge": "Local Guide · Google Maps",
+        "rating": 5,
+        "relativeDate": "Reseña 5★",
+        "quoteEs": "Amé el cóctel «Semilla» a base de whiskey, así como la milanesa, la stracciatella y las albóndigas. Lleno de sabor. Gran servicio y decoración acogedora. 10/10.",
+        "originalQuote": "Loved the whiskey-based 'semilla' cocktail as well as the milanesa, stracciatella, and meatball dishes. Super flavorful. Great service and cozy decor. 10/10",
+        "highlightTag": "Cóctel Semilla & Milanesa"
+      },
+      {
+        "id": "rda",
+        "author": "RDA",
+        "badge": "Local Guide · 99 reseñas",
+        "rating": 5,
+        "relativeDate": "Reseña 5★",
+        "quoteEs": "Uno de los mejores restaurantes escondidos que hemos vivido. La comida preparada en su cocina abierta supera cualquier expectativa. El ambiente y la música elevan toda la velada.",
+        "originalQuote": "One of the best hidden restaurants we experienced... The food cooked in their open kitchen is beyond anything we were expecting. The atmosphere, music all bring the evening to a boil.",
+        "highlightTag": "Cocina Abierta & Joya Oculta"
+      },
+      {
+        "id": "emil",
+        "author": "Emil",
+        "badge": "Comensal verificado · Google Maps",
+        "rating": 5,
+        "relativeDate": "Reseña 5★",
+        "quoteEs": "Gran pequeño restaurante. Tanto la comida como el vino son increíbles. Sus creadores están sin duda entre los más talentosos de la escena hospitalaria de Bogotá.",
+        "originalQuote": "Great little restaurant. Food and wine are both amazing! I love all of their concepts - owners are definitely among the most talented in Bogotá's hospitality scene :)",
+        "highlightTag": "Comida & Cava de Vinos"
+      },
+      {
+        "id": "johnny",
+        "author": "johnnyphotography14_",
+        "badge": "Local Guide · Google Maps",
+        "rating": 5,
+        "relativeDate": "Reseña 5★",
+        "quoteEs": "Excelente martini y un ambiente increíble. Comida, servicio y atmósfera en equilibrio perfecto.",
+        "originalQuote": "Great martini, awesome vibe!",
+        "highlightTag": "Martini & Atmósfera"
+      }
+    ]
+  },
+  "hours": [
+    {
+      "label": "Lunes a Jueves",
+      "daysSchema": ["Monday", "Tuesday", "Wednesday", "Thursday"],
+      "daysIndex": [1, 2, 3, 4],
+      "opens": "16:00",
+      "closes": "23:59",
+      "displayHours": "4:00 p. m. – 12:00 a. m."
+    },
+    {
+      "label": "Viernes y Sábado",
+      "daysSchema": ["Friday", "Saturday"],
+      "daysIndex": [5, 6],
+      "opens": "12:00",
+      "closes": "23:59",
+      "displayHours": "12:00 m. – 12:00 a. m."
+    },
+    {
+      "label": "Domingo",
+      "daysSchema": ["Sunday"],
+      "daysIndex": [0],
+      "opens": null,
+      "closes": null,
+      "displayHours": "Cerrado"
+    }
+  ],
+  "footer": {
+    "stamps": [
+      "COCINA ABIERTA",
+      "CHAPINERO ALTO · BOGOTÁ",
+      "VINOS & BOTÁNICOS",
+      "HECHO A MANO"
+    ],
+    "closingQuote": "Mesa serena, luz de vela y el oficio lento de recibir bien.",
+    "demoNotice": "Prototipo comercial modular preparado exclusivamente para Hierba Seca. Toda la configuración visual y editorial vive en restaurant.config.json."
+  }
+}

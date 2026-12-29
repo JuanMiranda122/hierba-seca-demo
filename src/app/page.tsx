@@ -1,69 +1,55 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import React from "react";
+import configData from "@/data/restaurant.config.json";
+import type { RestaurantConfig } from "@/types/restaurant";
+import { getBogotaTodayIso } from "@/lib/calendarUtils";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { DemoProtectionBar } from "@/components/DemoProtectionBar";
+import { NavigationHeader } from "@/components/NavigationHeader";
+import { HeroSection } from "@/components/HeroSection";
+import { WordMarquee } from "@/components/WordMarquee";
+import { StoryChapters } from "@/components/StoryChapters";
+import { InteractiveMenu } from "@/components/InteractiveMenu";
+import { EventsAgenda } from "@/components/EventsAgenda";
+import { ReservationCalendarSection } from "@/components/ReservationCalendarSection";
+import { ReviewsAndLocation } from "@/components/ReviewsAndLocation";
+import { EditorialFooter } from "@/components/EditorialFooter";
 
-export default function Home() {
+const config = configData as RestaurantConfig;
+
+export default function HomePage() {
+  const initialTodayIso = getBogotaTodayIso();
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <SmoothScrollProvider>
+      <DemoProtectionBar demoBanner={config.demoBanner} />
+      <NavigationHeader brand={config.brand} />
+
+      <main id="contenido-principal">
+        <HeroSection config={config} />
+
+        <WordMarquee
+          words={config.marquee.words}
+          secondaryWords={config.marquee.secondaryWords}
         />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        <StoryChapters chapters={config.chapters} media={config.media} />
+
+        <InteractiveMenu menu={config.menu} media={config.media} />
+
+        <EventsAgenda
+          events={config.events}
+          initialTodayIso={initialTodayIso}
+        />
+
+        <ReservationCalendarSection
+          config={config}
+          initialTodayIso={initialTodayIso}
+        />
+
+        <ReviewsAndLocation config={config} />
       </main>
-    </div>
+
+      <EditorialFooter config={config} />
+    </SmoothScrollProvider>
   );
 }
