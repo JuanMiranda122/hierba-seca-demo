@@ -1,9 +1,15 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CalendarPlus, Check, Sparkles } from "lucide-react";
 import type { RestaurantConfig } from "@/types/restaurant";
-import { resolveUpcomingEvents } from "@/lib/calendarUtils";
+import {
+  getBogotaTodayIso,
+  resolveEventOnDate,
+  resolveUpcomingEvents,
+  toIsoDate,
+} from "@/lib/calendarUtils";
+import { fetchMonthlyCalendar, isLiveApiEnabled } from "@/lib/reservationsApi";
 import { useExperience } from "./SmoothScrollProvider";
 
 interface EventsAgendaProps {
@@ -19,9 +25,45 @@ interface EventsAgendaProps {
 export function EventsAgenda({ events, initialTodayIso }: EventsAgendaProps) {
   const { triggerBookingIntent } = useExperience();
 
+  const [liveDates, setLiveDates] = useState<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    if (!isLiveApiEnabled) return;
+    const controller = new AbortController();
+    const [year, month, day] = getBogotaTodayIso().split("-").map(Number);
+    const daysLeft = new Date(year, month, 0).getDate() - day;
+    const months = [toIsoDate(year, month - 1, 1).slice(0, 7)];
+    if (daysLeft < 14) {
+      const next = new Date(year, month, 1);
+      months.push(toIsoDate(next.getFullYear(), next.getMonth(), 1).slice(0, 7));
+    }
+
+    Promise.all(months.map((m) => fetchMonthlyCalendar(m, controller.signal)))
+      .then((calendars) => {
+        const dates = new Map<string, string>();
+        for (const { date, isPast, events: dayEvents } of calendars.flatMap(
+          (c) => c.days
+        )) {
+          if (isPast) continue;
+          for (const { slug } of dayEvents) {
+            if (!dates.has(slug)) dates.set(slug, date);
+          }
+        }
+        setLiveDates(dates);
+      })
+      .catch(() => {
+        // Sin backend se conservan las fechas de resolveUpcomingEvents.
+      });
+    return () => controller.abort();
+  }, []);
+
   const resolvedEvents = useMemo(
-    () => resolveUpcomingEvents(events.items, initialTodayIso),
-    [events.items, initialTodayIso]
+    () =>
+      resolveUpcomingEvents(events.items, initialTodayIso).map((ev) => {
+        const liveDate = liveDates.get(ev.id);
+        return liveDate ? resolveEventOnDate(ev, liveDate) : ev;
+      }),
+    [events.items, initialTodayIso, liveDates]
   );
 
   return (
@@ -69,6 +111,7 @@ export function EventsAgenda({ events, initialTodayIso }: EventsAgendaProps) {
                         isoDate: ev.isoDate,
                         guests: ev.suggestedGuests,
                         eventTitle: ev.title,
+                        eventSlug: ev.id,
                         occasion: `Velada: ${ev.fixedDayLabel}`,
                       })
                     }

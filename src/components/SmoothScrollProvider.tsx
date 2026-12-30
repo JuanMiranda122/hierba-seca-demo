@@ -18,6 +18,7 @@ export interface BookingPrefill {
   guests?: number;
   occasion?: string;
   eventTitle?: string;
+  eventSlug?: string;
   nonce: number;
 }
 

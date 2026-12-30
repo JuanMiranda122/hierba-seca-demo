@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarCheck2,
   ChevronLeft,
@@ -10,6 +10,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  XCircle,
 } from "lucide-react";
 import type { RestaurantConfig } from "@/types/restaurant";
 import {
@@ -17,12 +18,28 @@ import {
   buildIcsContent,
   buildMonthGrid,
   formatLongDateEs,
+  formatTime12hEs,
   getMonthTitleEs,
   getNextOpenIsoDate,
   getTimeSlotsForDate,
   parseIsoDate,
   resolveUpcomingEvents,
+  toIsoDate,
 } from "@/lib/calendarUtils";
+import {
+  ApiRequestError,
+  cancelReservationApi,
+  createReservationApi,
+  downloadReservationIcsApi,
+  fetchDailyAvailability,
+  fetchMonthlyCalendar,
+  isLiveApiEnabled,
+  type ApiEvent,
+  type BookingMode,
+  type DailyAvailability,
+  type MonthlyCalendar,
+  type SlotReason,
+} from "@/lib/reservationsApi";
 import { useExperience } from "./SmoothScrollProvider";
 
 interface ReservationCalendarSectionProps {
@@ -32,7 +49,11 @@ interface ReservationCalendarSectionProps {
 
 interface ConfirmedReservation {
   code: string;
-  mode: "table" | "private";
+  /** Solo existen en reservas creadas por la API. */
+  status?: string;
+  manageToken?: string;
+  whatsappNumber?: string | null;
+  mode: BookingMode;
   isoDate: string;
   dateFormatted: string;
   time24: string;
@@ -45,6 +66,51 @@ interface ConfirmedReservation {
   guestPhone: string;
   notes: string;
 }
+
+interface SlotOption {
+  value: string;
+  label: string;
+  available: boolean;
+  low: boolean;
+  hint?: string;
+}
+
+interface FormError {
+  /** Selección a la que pertenece: al cambiarla, el error deja de mostrarse. */
+  key: string;
+  message: string;
+  suggestedTimes: string[];
+}
+
+const SLOT_REASONS: Record<SlotReason, string> = {
+  FULL: "Sin cupo en este horario",
+  PAST_LEAD_TIME: "Requiere al menos 60 minutos de anticipación",
+  BLACKOUT: "Horario bloqueado por evento o cierre parcial",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  CONFIRMED: "Reserva confirmada",
+  PENDING_REVIEW: "Solicitud pendiente de revisión",
+  CANCELLED: "Reserva cancelada",
+};
+
+const toBanner = (ev: ApiEvent) => ({
+  title: ev.title,
+  meta: [
+    `${formatTime12hEs(ev.startTime)} – ${formatTime12hEs(ev.endTime)}`,
+    ev.maxSpots ? `${ev.maxSpots} cupos` : "",
+  ]
+    .filter(Boolean)
+    .join(" · "),
+});
+
+const createDemoCode = (iso: string) =>
+  `HS-${iso.slice(5).replace("-", "")}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+const errorMessage = (err: unknown) =>
+  err instanceof ApiRequestError
+    ? err.message
+    : "Ocurrió un error inesperado. Inténtalo de nuevo.";
 
 /**
  * Chapter IV · Interactive On-Page Reservation Calendar
@@ -76,21 +142,78 @@ export function ReservationCalendarSection({
     return map;
   }, [resolvedEvents]);
 
-  const [mode, setMode] = useState<"table" | "private">("table");
+  const [mode, setMode] = useState<BookingMode>("table");
   const [viewYear, setViewYear] = useState<number>(initialDateObj.getFullYear());
   const [viewMonth, setViewMonth] = useState<number>(initialDateObj.getMonth());
   const [selectedIso, setSelectedIso] = useState<string>(defaultIso);
   const [selectedTime, setSelectedTime] = useState<string>("19:30");
   const [guests, setGuests] = useState<number>(2);
-  const [selectedZoneId, setSelectedZoneId] = useState<string>(
-    reservation.zones[0].id
-  );
   const [occasion, setOccasion] = useState<string>(reservation.occasions[0]);
   const [guestName, setGuestName] = useState<string>("");
   const [guestPhone, setGuestPhone] = useState<string>("");
+  const [guestEmail, setGuestEmail] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
-  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [intentEventSlug, setIntentEventSlug] = useState<string>();
+  const [formError, setFormError] = useState<FormError | null>(null);
+  const [passError, setPassError] = useState<string>("");
+  const [isBusy, setIsBusy] = useState<boolean>(false);
   const [confirmed, setConfirmed] = useState<ConfirmedReservation | null>(null);
+  const [refreshTick, setRefreshTick] = useState<number>(0);
+  // data null = la consulta de esa clave falló.
+  const [calendar, setCalendar] = useState<{
+    month: string;
+    data: MonthlyCalendar | null;
+  } | null>(null);
+  const [daily, setDaily] = useState<{
+    key: string;
+    data: DailyAvailability | null;
+  } | null>(null);
+  const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(
+    null
+  );
+
+  const zone = reservation.zones[0];
+  const visibleMonth = toIsoDate(viewYear, viewMonth, 1).slice(0, 7);
+  const selectionKey = `${selectedIso}|${guests}|${mode}`;
+  const dailyKey = `${selectionKey}|${refreshTick}`;
+
+  useEffect(() => {
+    if (!isLiveApiEnabled) return;
+    const controller = new AbortController();
+    const save = (data: MonthlyCalendar | null) => {
+      if (!controller.signal.aborted) setCalendar({ month: visibleMonth, data });
+    };
+    fetchMonthlyCalendar(visibleMonth, controller.signal).then(save, () =>
+      save(null)
+    );
+    return () => controller.abort();
+  }, [visibleMonth, refreshTick]);
+
+  useEffect(() => {
+    if (!isLiveApiEnabled) return;
+    const controller = new AbortController();
+    const save = (data: DailyAvailability | null) => {
+      if (!controller.signal.aborted) setDaily({ key: dailyKey, data });
+    };
+    fetchDailyAvailability(
+      { date: selectedIso, guests, mode },
+      controller.signal
+    ).then(save, () => save(null));
+    return () => controller.abort();
+  }, [dailyKey, selectedIso, guests, mode]);
+
+  const calendarLoaded = calendar?.month === visibleMonth;
+  const calendarFailed = calendarLoaded && !calendar.data;
+  const liveDays = useMemo(
+    () =>
+      new Map(
+        (calendarLoaded ? calendar.data?.days : undefined)?.map((d) => [d.date, d])
+      ),
+    [calendarLoaded, calendar]
+  );
+  const dailyLoading = isLiveApiEnabled && daily?.key !== dailyKey;
+  const dayData = daily?.key === dailyKey ? daily.data : null;
+  const dailyFailed = isLiveApiEnabled && !dailyLoading && !dayData;
 
   const todayDateObj = useMemo(
     () => parseIsoDate(initialTodayIso),
@@ -100,9 +223,11 @@ export function ReservationCalendarSection({
   // Subscribe to external booking intents triggered from Agenda or Private Events cards
   useEffect(() => {
     return subscribeBookingIntent((intent) => {
+      idempotencyRef.current = null;
       setConfirmed(null);
-      setErrorMsg("");
+      setFormError(null);
       setMode(intent.mode);
+      setIntentEventSlug(intent.eventSlug);
 
       if (intent.isoDate) {
         setSelectedIso(intent.isoDate);
@@ -128,24 +253,54 @@ export function ReservationCalendarSection({
     [viewYear, viewMonth, initialTodayIso]
   );
 
-  const timeSlots = useMemo(
-    () => getTimeSlotsForDate(selectedIso),
-    [selectedIso]
+  const timeSlots = useMemo<SlotOption[]>(
+    () =>
+      isLiveApiEnabled
+        ? (dayData?.slots ?? []).map((s) => ({
+            value: s.time,
+            label: formatTime12hEs(s.time),
+            available: s.available,
+            low: s.lowAvailability,
+            hint: s.reason
+              ? SLOT_REASONS[s.reason]
+              : s.lowAvailability
+                ? "Últimos cupos"
+                : undefined,
+          }))
+        : getTimeSlotsForDate(selectedIso).map(({ value, label }) => ({
+            value,
+            label,
+            available: true,
+            low: false,
+          })),
+    [dayData, selectedIso]
   );
 
-  const effectiveSelectedTime = useMemo(() => {
-    if (timeSlots.some((s) => s.value === selectedTime)) return selectedTime;
-    return (
-      timeSlots.find((s) => s.value === "19:30")?.value ??
-      timeSlots[Math.floor(timeSlots.length / 2)]?.value ??
-      timeSlots[0]?.value ??
-      "19:30"
-    );
-  }, [timeSlots, selectedTime]);
+  const visibleError = formError?.key === selectionKey ? formError : null;
+  // Tras un 409 el comensal elige la nueva hora; no se le cambia en silencio.
+  const mustPickTime = Boolean(visibleError?.suggestedTimes.length);
 
-  const selectedEvent = eventByIso.get(selectedIso);
-  const selectedSlotObj =
-    timeSlots.find((s) => s.value === effectiveSelectedTime) ?? timeSlots[0];
+  const selectedSlotObj = useMemo(() => {
+    const open = timeSlots.filter((s) => s.available);
+    const chosen = open.find((s) => s.value === selectedTime);
+    if (chosen || mustPickTime) return chosen;
+    return (
+      open.find((s) => s.value === "19:30") ??
+      open[Math.floor(open.length / 2)]
+    );
+  }, [timeSlots, selectedTime, mustPickTime]);
+
+  const demoEvent = eventByIso.get(selectedIso);
+  const selectedEvents = isLiveApiEnabled
+    ? (dayData?.events ?? []).map(toBanner)
+    : demoEvent
+      ? [
+          {
+            title: demoEvent.title,
+            meta: `${demoEvent.time} · ${demoEvent.spotsLabel}`,
+          },
+        ]
+      : [];
 
   const isPrevMonthDisabled =
     viewYear < todayDateObj.getFullYear() ||
@@ -171,61 +326,174 @@ export function ReservationCalendarSection({
     }
   };
 
-  const minGuests = mode === "private" ? 8 : 1;
-  const maxGuests = mode === "private" ? 28 : 8;
+  const minGuests = mode === "private" ? 2 : 1;
+  const maxGuests = mode === "private" ? 28 : 6;
 
-  const handleModeSwitch = (nextMode: "table" | "private") => {
+  const startNewReservation = () => {
+    idempotencyRef.current = null;
+    setConfirmed(null);
+    setPassError("");
+    setFormError(null);
+    setRefreshTick((t) => t + 1);
+  };
+
+  const handleModeSwitch = (nextMode: BookingMode) => {
+    if (nextMode === mode) return;
     setMode(nextMode);
     setConfirmed(null);
-    if (nextMode === "private" && guests < 8) {
-      setGuests(10);
+    if (nextMode === "private" && guests < 7) {
+      setGuests(8);
       setOccasion("Evento privado / Grupo");
-    } else if (nextMode === "table" && guests > 8) {
+    } else if (nextMode === "table" && guests > 6) {
       setGuests(2);
       setOccasion(reservation.occasions[0]);
     }
   };
 
+  const submitLiveReservation = async (time: string) => {
+    const dayEvents = dayData?.events ?? [];
+    // Velada elegida en la agenda o, si no, la que esté en curso a la hora reservada.
+    const event =
+      dayEvents.find((ev) => ev.slug === intentEventSlug) ??
+      dayEvents.find((ev) => ev.startTime <= time && time < ev.endTime);
+    const payload = {
+      date: selectedIso,
+      time,
+      guests,
+      mode,
+      guestName: guestName.trim(),
+      guestPhone: guestPhone.trim(),
+      guestEmail,
+      occasion,
+      notes,
+      eventSlug: event?.slug,
+    };
+    const fingerprint = JSON.stringify(payload);
+    if (idempotencyRef.current?.fingerprint !== fingerprint) {
+      idempotencyRef.current = { fingerprint, key: crypto.randomUUID() };
+    }
+
+    setIsBusy(true);
+    try {
+      const res = await createReservationApi(payload, idempotencyRef.current.key);
+      idempotencyRef.current = null;
+      setPassError("");
+      setConfirmed({
+        code: res.code,
+        status: res.status,
+        manageToken: res.manageToken,
+        whatsappNumber: res.restaurant.whatsappNumber,
+        mode: res.mode,
+        isoDate: res.date,
+        dateFormatted: formatLongDateEs(res.date),
+        time24: res.time,
+        timeLabel: formatTime12hEs(res.time),
+        guests: res.guests,
+        zoneLabel: res.zone.name,
+        occasion: res.occasion ?? "",
+        eventTitle: event?.title,
+        guestName: res.guestName,
+        guestPhone: res.guestPhone,
+        notes: res.notes ?? "",
+      });
+      setRefreshTick((t) => t + 1);
+    } catch (err) {
+      const suggested =
+        err instanceof ApiRequestError ? err.details?.suggestedTimes : undefined;
+      setFormError({
+        key: selectionKey,
+        message:
+          err instanceof ApiRequestError && err.code === "VALIDATION_ERROR"
+            ? "Revisa tu nombre, WhatsApp y correo e inténtalo de nuevo."
+            : errorMessage(err),
+        suggestedTimes: Array.isArray(suggested) ? suggested : [],
+      });
+      if (err instanceof ApiRequestError && err.status === 409) {
+        setRefreshTick((t) => t + 1);
+      }
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!guestName.trim()) {
-      setErrorMsg("Por favor escribe tu nombre para registrar la reserva.");
+    const fail = (message: string) =>
+      setFormError({ key: selectionKey, message, suggestedTimes: [] });
+
+    if (guestName.trim().length < 2) {
+      fail("Por favor escribe tu nombre para registrar la reserva.");
       return;
     }
-    if (!guestPhone.trim() || guestPhone.replace(/\D/g, "").length < 7) {
-      setErrorMsg("Ingresa un número de WhatsApp o celular válido.");
+    if (
+      /[^+\d\s()-]/.test(guestPhone) ||
+      guestPhone.replace(/\D/g, "").length < 7
+    ) {
+      fail("Ingresa un número de WhatsApp o celular válido.");
+      return;
+    }
+    if (guestEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.trim())) {
+      fail("Revisa el correo electrónico o déjalo vacío.");
       return;
     }
     if (!selectedSlotObj) {
-      setErrorMsg("Selecciona una fecha abierta (lunes a sábado).");
+      fail("Selecciona una fecha abierta (lunes a sábado) con horarios disponibles.");
       return;
     }
 
-    setErrorMsg("");
-    const zoneObj =
-      reservation.zones.find((z) => z.id === selectedZoneId) ??
-      reservation.zones[0];
-    const codeSuffix = Math.floor(1000 + Math.random() * 9000);
+    setFormError(null);
+    if (isLiveApiEnabled) {
+      void submitLiveReservation(selectedSlotObj.value);
+      return;
+    }
 
     setConfirmed({
-      code: `HS-${selectedIso.slice(5).replace("-", "")}-${codeSuffix}`,
+      code: createDemoCode(selectedIso),
       mode,
       isoDate: selectedIso,
       dateFormatted: formatLongDateEs(selectedIso),
       time24: selectedSlotObj.value,
       timeLabel: selectedSlotObj.label,
       guests,
-      zoneLabel: mode === "private" ? "Salón privado / A coordinar" : zoneObj.label,
+      zoneLabel: mode === "private" ? "Salón privado / A coordinar" : zone.label,
       occasion,
-      eventTitle: selectedEvent?.title,
+      eventTitle: demoEvent?.title,
       guestName: guestName.trim(),
       guestPhone: guestPhone.trim(),
       notes: notes.trim(),
     });
   };
 
-  const handleDownloadIcs = () => {
+  const handleCancel = async () => {
+    if (!confirmed?.manageToken) return;
+    const { code, manageToken } = confirmed;
+    setPassError("");
+    setIsBusy(true);
+    try {
+      const { status } = await cancelReservationApi(code, manageToken);
+      setConfirmed((prev) => (prev?.code === code ? { ...prev, status } : prev));
+      setRefreshTick((t) => t + 1);
+    } catch (err) {
+      setPassError(errorMessage(err));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleDownloadIcs = async () => {
     if (!confirmed) return;
+    if (confirmed.manageToken) {
+      setPassError("");
+      try {
+        saveIcs(
+          await downloadReservationIcsApi(confirmed.code, confirmed.manageToken),
+          `reserva-${confirmed.code}.ics`
+        );
+      } catch (err) {
+        setPassError(errorMessage(err));
+      }
+      return;
+    }
     const content = buildIcsContent({
       title: `Reserva en ${brand.name} (${confirmed.guests} pers.)`,
       isoDate: confirmed.isoDate,
@@ -234,12 +502,15 @@ export function ReservationCalendarSection({
       description: `Código: ${confirmed.code}\nNombre: ${confirmed.guestName}\nAmbiente: ${confirmed.zoneLabel}\nOcasión: ${confirmed.occasion}`,
       code: confirmed.code,
     });
+    saveIcs(content, `reserva-hierba-seca-${confirmed.isoDate}.ics`);
+  };
 
+  const saveIcs = (content: string, filename: string) => {
     const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `reserva-hierba-seca-${confirmed.isoDate}.ics`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -252,6 +523,7 @@ export function ReservationCalendarSection({
     const lines = [
       `Hola ${brand.name}, comparto mi ${typeLabel}:`,
       `• Código: ${res.code}`,
+      res.status ? `• Estado: ${STATUS_LABELS[res.status] ?? res.status}` : "",
       `• Fecha: ${res.dateFormatted}`,
       `• Hora: ${res.timeLabel}`,
       `• Personas: ${res.guests}`,
@@ -265,8 +537,32 @@ export function ReservationCalendarSection({
       .filter(Boolean)
       .join("\n");
 
-    return `https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(lines)}`;
+    return `https://wa.me/${res.whatsappNumber || brand.whatsappNumber}?text=${encodeURIComponent(lines)}`;
   };
+
+  const passTitle = (res: ConfirmedReservation) =>
+    res.status === "CANCELLED"
+      ? `Tu reserva quedó cancelada, ${res.guestName}.`
+      : res.status === "PENDING_REVIEW"
+        ? `Recibimos tu solicitud, ${res.guestName}.`
+        : `Te esperamos, ${res.guestName}.`;
+
+  const apiNotice = (
+    <div className="api-notice" role="alert">
+      <p>
+        No pudimos consultar la disponibilidad en este momento. Revisa tu
+        conexión o inténtalo de nuevo.
+      </p>
+      <button
+        type="button"
+        className="btn btn--outline btn--sm"
+        onClick={() => setRefreshTick((t) => t + 1)}
+      >
+        <RotateCcw size={13} aria-hidden="true" />
+        <span>Reintentar</span>
+      </button>
+    </div>
+  );
 
   return (
     <section
@@ -301,7 +597,7 @@ export function ReservationCalendarSection({
                 }`}
                 onClick={() => handleModeSwitch("table")}
               >
-                Reservar mesa (1–8)
+                Reservar mesa (1–6)
               </button>
               <button
                 type="button"
@@ -313,7 +609,7 @@ export function ReservationCalendarSection({
                 }`}
                 onClick={() => handleModeSwitch("private")}
               >
-                Evento privado (8–28)
+                Grupos y eventos (7–28)
               </button>
             </div>
 
@@ -378,9 +674,13 @@ export function ReservationCalendarSection({
                     return <div key={`empty-${idx}`} aria-hidden="true" />;
                   }
 
-                  const disabled = cell.isSunday || cell.isPast;
+                  const liveDay = liveDays.get(cell.isoDate);
+                  const isPast = liveDay?.isPast ?? cell.isPast;
+                  const disabled = liveDay?.isClosed ?? (cell.isSunday || isPast);
                   const isSelected = cell.isoDate === selectedIso;
-                  const dayEvent = eventByIso.get(cell.isoDate);
+                  const dayEvent = isLiveApiEnabled
+                    ? liveDay?.events[0]
+                    : eventByIso.get(cell.isoDate);
 
                   return (
                     <button
@@ -389,11 +689,12 @@ export function ReservationCalendarSection({
                       disabled={disabled}
                       onClick={() => {
                         setSelectedIso(cell.isoDate!);
+                        setIntentEventSlug(undefined);
                         setConfirmed(null);
                       }}
                       aria-pressed={isSelected}
                       aria-label={`${formatLongDateEs(cell.isoDate)}${
-                        cell.isSunday ? " (Cerrado)" : ""
+                        disabled && !isPast ? " (Cerrado)" : ""
                       }${dayEvent ? ` — Velada: ${dayEvent.title}` : ""}`}
                       className={[
                         "calendar-day tabular",
@@ -417,19 +718,21 @@ export function ReservationCalendarSection({
                 })}
               </div>
 
-              {selectedEvent && (
-                <div className="calendar-event-banner">
+              {selectedEvents.map((ev) => (
+                <div key={ev.title} className="calendar-event-banner">
                   <p className="calendar-event-banner__label">
                     Velada programada en esta fecha
                   </p>
                   <p className="calendar-event-banner__title">
-                    {selectedEvent.title}
+                    {ev.title}
                   </p>
                   <p className="calendar-event-banner__meta">
-                    {selectedEvent.time} · {selectedEvent.spotsLabel}
+                    {ev.meta}
                   </p>
                 </div>
-              )}
+              ))}
+
+              {calendarFailed && !dailyFailed && apiNotice}
 
               <p className="calendar-policy">{reservation.policyNote}</p>
             </div>
@@ -457,13 +760,15 @@ export function ReservationCalendarSection({
                   <span className="confirmation-pass__badge">
                     <CalendarCheck2 size={16} aria-hidden="true" />
                     <span>
-                      {confirmed.mode === "private"
-                        ? "Solicitud de evento registrada"
-                        : "Reserva pre-confirmada"}
+                      {confirmed.status
+                        ? (STATUS_LABELS[confirmed.status] ?? confirmed.status)
+                        : confirmed.mode === "private"
+                          ? "Solicitud de evento registrada"
+                          : "Reserva pre-confirmada"}
                     </span>
                   </span>
                   <h4 className="confirmation-pass__title">
-                    Te esperamos, {confirmed.guestName}.
+                    {passTitle(confirmed)}
                   </h4>
                   <span className="confirmation-pass__code tabular">
                     Código de pase: {confirmed.code}
@@ -497,16 +802,23 @@ export function ReservationCalendarSection({
                     </div>
                   </dl>
 
-                  <p
-                    style={{
-                      fontSize: "0.82rem",
-                      color: "var(--ink-muted)",
-                      margin: "0 0 1rem",
-                    }}
-                  >
-                    En versión en producción, este pase se sincroniza directo con el
-                    libro de mesa y envía confirmación automática por WhatsApp o correo.
-                  </p>
+                  {!confirmed.status && (
+                    <p
+                      style={{
+                        fontSize: "0.82rem",
+                        color: "var(--ink-muted)",
+                        margin: "0 0 1rem",
+                      }}
+                    >
+                      En versión en producción, este pase se sincroniza directo con el
+                      libro de mesa y envía confirmación automática por WhatsApp o correo.
+                    </p>
+                  )}
+                  {passError && (
+                    <p className="form-error" role="alert" style={{ marginBottom: "1rem" }}>
+                      {passError}
+                    </p>
+                  )}
 
                   <div className="confirmation-pass__actions">
                     <a
@@ -526,13 +838,24 @@ export function ReservationCalendarSection({
                       <Download size={14} aria-hidden="true" />
                       <span>Guardar en calendario (.ics)</span>
                     </button>
+                    {confirmed.manageToken && confirmed.status !== "CANCELLED" && (
+                      <button
+                        type="button"
+                        onClick={handleCancel}
+                        disabled={isBusy}
+                        className="btn btn--outline btn--sm"
+                      >
+                        <XCircle size={14} aria-hidden="true" />
+                        <span>Cancelar reserva</span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setConfirmed(null)}
+                      onClick={startNewReservation}
                       className="btn btn--ghost btn--sm"
                     >
                       <RotateCcw size={13} aria-hidden="true" />
-                      <span>Modificar</span>
+                      <span>Nueva reserva</span>
                     </button>
                   </div>
                 </div>
@@ -542,18 +865,39 @@ export function ReservationCalendarSection({
                     <span className="form-label">
                       1. Elige tu horario disponible
                     </span>
+                    {dailyFailed && apiNotice}
+                    {dailyLoading && (
+                      <p className="booking-note" role="status">
+                        Consultando disponibilidad…
+                      </p>
+                    )}
+                    {dayData?.summary.availableSlots === 0 && (
+                      <p className="booking-note" role="status">
+                        {dayData.isClosed
+                          ? (dayData.blackoutReason ??
+                            "El restaurante no recibe reservas en esta fecha.")
+                          : "No quedan horarios disponibles para esta fecha y número de personas."}
+                      </p>
+                    )}
                     <div className="slots-grid" role="radiogroup" aria-label="Horarios disponibles">
                       {timeSlots.map((slot) => {
-                        const active = slot.value === effectiveSelectedTime;
+                        const active = slot.value === selectedSlotObj?.value;
                         return (
                           <button
                             key={slot.value}
                             type="button"
                             role="radio"
                             aria-checked={active}
-                            className={`slot-chip tabular ${
-                              active ? "slot-chip--active" : ""
-                            }`}
+                            disabled={!slot.available}
+                            title={slot.hint}
+                            className={[
+                              "slot-chip tabular",
+                              active ? "slot-chip--active" : "",
+                              slot.available ? "" : "slot-chip--disabled",
+                              slot.low ? "slot-chip--low" : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
                             onClick={() => setSelectedTime(slot.value)}
                           >
                             {slot.label}
@@ -613,30 +957,9 @@ export function ReservationCalendarSection({
                     </div>
                   </div>
 
-                  {mode === "table" && (
-                    <div className="form-block">
-                      <span className="form-label">3. Ambiente preferido</span>
-                      <div className="zones-grid">
-                        {reservation.zones.map((zone) => {
-                          const active = selectedZoneId === zone.id;
-                          return (
-                            <button
-                              key={zone.id}
-                              type="button"
-                              className={`zone-card ${
-                                active ? "zone-card--active" : ""
-                              }`}
-                              onClick={() => setSelectedZoneId(zone.id)}
-                              aria-pressed={active}
-                            >
-                              <span className="zone-card__title">{zone.label}</span>
-                              <span className="zone-card__note">{zone.note}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                  <p className="booking-note" title={zone.note}>
+                    Ambiente único: {zone.label}
+                  </p>
 
                   <div className="form-block form-inputs-row">
                     <div>
@@ -647,6 +970,7 @@ export function ReservationCalendarSection({
                         id="booking-name"
                         type="text"
                         required
+                        maxLength={120}
                         autoComplete="name"
                         placeholder="Ej. Camila Duarte"
                         className="text-input"
@@ -663,6 +987,7 @@ export function ReservationCalendarSection({
                         id="booking-phone"
                         type="tel"
                         required
+                        maxLength={32}
                         autoComplete="tel"
                         placeholder="Ej. 310 555 0198"
                         className="text-input"
@@ -673,12 +998,28 @@ export function ReservationCalendarSection({
                   </div>
 
                   <div className="form-block">
+                    <label htmlFor="booking-email" className="form-label">
+                      Correo electrónico (opcional)
+                    </label>
+                    <input
+                      id="booking-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="Ej. camila@correo.com"
+                      className="text-input"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-block">
                     <label htmlFor="booking-notes" className="form-label">
                       Notas o alergias (opcional)
                     </label>
                     <input
                       id="booking-notes"
                       type="text"
+                      maxLength={500}
                       placeholder="Ej. Mesa tranquila para aniversario, preferencia de vino tinto..."
                       className="text-input"
                       value={notes}
@@ -686,10 +1027,27 @@ export function ReservationCalendarSection({
                     />
                   </div>
 
-                  {errorMsg && (
-                    <p className="form-error" role="alert">
-                      {errorMsg}
-                    </p>
+                  {visibleError && (
+                    <div role="alert">
+                      <p className="form-error">{visibleError.message}</p>
+                      {visibleError.suggestedTimes.length > 0 && (
+                        <div className="slot-suggestions">
+                          {visibleError.suggestedTimes.map((t) => (
+                            <button
+                              key={t}
+                              type="button"
+                              className="slot-chip tabular"
+                              onClick={() => {
+                                setSelectedTime(t);
+                                setFormError(null);
+                              }}
+                            >
+                              {formatTime12hEs(t)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   <div style={{ marginTop: "1.1rem" }}>
@@ -698,12 +1056,15 @@ export function ReservationCalendarSection({
                       id="submit-reservation-btn"
                       className="btn btn--primary"
                       style={{ width: "100%" }}
+                      disabled={isBusy || !selectedSlotObj}
                     >
                       <CalendarCheck2 size={16} aria-hidden="true" />
                       <span>
                         {mode === "private"
                           ? "Generar solicitud de evento privado"
-                          : `Confirmar mesa · ${selectedSlotObj?.label ?? ""}`}
+                          : selectedSlotObj
+                            ? `Confirmar mesa · ${selectedSlotObj.label}`
+                            : "Elige un horario"}
                       </span>
                     </button>
                   </div>

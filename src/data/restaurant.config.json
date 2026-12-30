@@ -403,22 +403,12 @@
     "numeral": "IV",
     "eyebrow": "Reserva en Línea",
     "title": "Elige tu fecha en el calendario.",
-    "intro": "Sin esperas por mensaje directo. Selecciona el día, la hora y el ambiente de tu preferencia para recibir confirmación estructurada al instante.",
+    "intro": "Sin esperas por mensaje directo. Selecciona el día y la hora de tu preferencia para recibir confirmación estructurada al instante.",
     "zones": [
       {
         "id": "salon",
-        "label": "Salón · Luz de velas",
-        "note": "Ambiente íntimo ideal para citas y cenas tranquilas"
-      },
-      {
-        "id": "cocina",
-        "label": "Frente a cocina abierta",
-        "note": "Cerca del fuego y del ritmo artesanal del servicio"
-      },
-      {
-        "id": "barra",
-        "label": "Barra de coctelería",
-        "note": "Perfecto para vinos por copa, Semilla y tragos de autor"
+        "label": "Salón · Cocina abierta integrada",
+        "note": "Espacio único íntimo a la luz de las velas con la cocina abierta integrada al salón"
       }
     ],
     "occasions": [
@@ -428,7 +418,7 @@
       "Cena de negocios discreta",
       "Evento privado / Grupo"
     ],
-    "policyNote": "Domingos cerrado por descanso. Tolerancia de 15 minutos sobre la hora reservada. Para grupos mayores a 8 personas selecciona la pestaña de Evento Privado."
+    "policyNote": "Domingos cerrado por descanso. Tolerancia de 15 minutos sobre la hora reservada. Confirmación inmediata de 1 a 6 personas; grupos de 7 a 28 personas y eventos privados pasan a revisión personalizada."
   },
   "reviews": {
     "numeral": "V",

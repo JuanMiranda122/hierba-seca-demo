@@ -230,6 +230,11 @@ a {
   white-space: nowrap;
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .btn--primary {
   background-color: var(--olive-deep);
   color: var(--paper);
@@ -1907,7 +1912,7 @@ a {
   min-width: 0;
 }
 
-.slot-chip:hover {
+.slot-chip:hover:not(:disabled) {
   border-color: var(--olive-deep);
 }
 
@@ -1915,6 +1920,34 @@ a {
   background-color: var(--olive-deep);
   border-color: var(--olive-deep);
   color: var(--paper);
+}
+
+.slot-chip--disabled {
+  color: rgba(29, 34, 28, 0.38);
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.slot-chip--low::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 0.3rem;
+  border-radius: 50%;
+  background-color: var(--brass);
+  vertical-align: middle;
+}
+
+.slot-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.slot-suggestions .slot-chip {
+  padding-inline: 0.8rem;
 }
 
 .guest-stepper {
@@ -1956,45 +1989,22 @@ a {
   font-weight: 600;
 }
 
-.zones-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.55rem;
-}
-
-.zone-card {
-  text-align: left;
-  padding: 0.72rem 0.85rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--hairline-strong);
-  background-color: var(--paper);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.zone-card:hover {
-  border-color: var(--olive-deep);
-}
-
-.zone-card--active {
-  border-color: var(--olive-deep);
-  background-color: rgba(46, 56, 41, 0.08);
-  box-shadow: inset 0 0 0 1px var(--olive-deep);
-}
-
-.zone-card__title {
-  display: block;
-  font-size: 0.83rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.zone-card__note {
-  display: block;
-  font-size: 0.73rem;
+.booking-note {
+  font-size: 0.8rem;
   color: var(--ink-muted);
-  margin-top: 0.2rem;
-  line-height: 1.35;
+  margin: 0 0 1.25rem;
+}
+
+.api-notice {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(138, 68, 50, 0.22);
+  background-color: rgba(138, 68, 50, 0.08);
+  font-size: 0.85rem;
+}
+
+.api-notice p {
+  margin: 0 0 0.7rem;
 }
 
 .form-inputs-row {

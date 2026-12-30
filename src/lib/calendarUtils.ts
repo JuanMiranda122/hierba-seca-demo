@@ -152,6 +152,13 @@ export function getBogotaOpenStatus(
   };
 }
 
+/** "12:00" → "12:00 m.", "19:30" → "7:30 p. m.", "00:00" → "12:00 a. m." */
+export function formatTime12hEs(hhmm: string): string {
+  const [h24, min] = hhmm.split(":").map(Number);
+  const suffix = h24 < 12 ? "a. m." : h24 === 12 && min === 0 ? "m." : "p. m.";
+  return `${h24 % 12 || 12}:${String(min).padStart(2, "0")} ${suffix}`;
+}
+
 /**
  * Generates real seating slots based on Hierba Seca's actual Google Maps schedule:
  * - Sunday (0): Closed ([])
@@ -173,9 +180,7 @@ export function getTimeSlotsForDate(isoDate: string): { value: string; label: st
     const h24 = Math.floor(m / 60);
     const min = m % 60;
     const value = `${String(h24).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
-    const h12 = h24 === 12 ? 12 : h24 > 12 ? h24 - 12 : h24;
-    const suffix = h24 === 12 && min === 0 ? "m." : "p. m.";
-    const label = `${h12}:${String(min).padStart(2, "0")} ${suffix}`;
+    const label = formatTime12hEs(value);
     const period: "Mediodía" | "Tarde" | "Noche" =
       h24 < 16 ? "Mediodía" : h24 < 19 ? "Tarde" : "Noche";
     slots.push({ value, label, period });
@@ -199,20 +204,26 @@ export function resolveUpcomingEvents(
     if (target.getDay() === 0) {
       target.setDate(target.getDate() + 1);
     }
-    const isoDate = toIsoDate(
-      target.getFullYear(),
-      target.getMonth(),
-      target.getDate()
+    return resolveEventOnDate(
+      ev,
+      toIsoDate(target.getFullYear(), target.getMonth(), target.getDate())
     );
-    return {
-      ...ev,
-      isoDate,
-      dayNumber: String(target.getDate()).padStart(2, "0"),
-      monthShort: MONTHS_SHORT_ES[target.getMonth()],
-      weekdayName: WEEKDAYS_ES[target.getDay()],
-      fullFormattedDate: formatLongDateEs(isoDate),
-    };
   });
+}
+
+export function resolveEventOnDate(
+  ev: AgendaEvent,
+  isoDate: string
+): ResolvedAgendaEvent {
+  const date = parseIsoDate(isoDate);
+  return {
+    ...ev,
+    isoDate,
+    dayNumber: String(date.getDate()).padStart(2, "0"),
+    monthShort: MONTHS_SHORT_ES[date.getMonth()],
+    weekdayName: WEEKDAYS_ES[date.getDay()],
+    fullFormattedDate: formatLongDateEs(isoDate),
+  };
 }
 
 export function getNextOpenIsoDate(baseTodayIso: string): string {
